@@ -249,9 +249,11 @@ def draw_robot(c):
     c.rrect(466, 812, 558, 868, 14, TEAL_DARK)          # apron pocket
     c.rrect(466, 812, 558, 830, 9, TEAL)
     # flour handprint slapped on the apron, below the loaf
-    c.ellipse(432, 838, 21, 24, FLOUR)
-    for dx, dy in [(-27, -27), (-9, -37), (10, -37), (27, -25)]:
-        c.rellipse(432 + dx, 838 + dy, 7, 14, dx, FLOUR)
+    c.ellipse(432, 842, 20, 25, FLOUR)
+    for dx, dy, ln, ang in [(-24, -34, 19, -18), (-8, -42, 23, -6),
+                            (9, -41, 21, 7), (25, -32, 16, 20),
+                            (-30, -6, 15, -58)]:
+        c.rellipse(432 + dx, 842 + dy, 7, ln, ang, FLOUR)
     c.ellipse(600, 846, 30, 17, FLOUR)
 
     # arms reaching up around the loaf (hands drawn later, in front)
@@ -299,12 +301,11 @@ def draw_robot(c):
              408 + 39 * math.sin(math.radians(a))) for a in range(8, 173, 8)]
     c.polygon(grin, (122, 52, 48))
     c.ellipse(512, 442, 27, 12, (238, 128, 128))         # tongue
-    c.rrect(476, 406, 548, 424, 8, FLOUR)                # top teeth
     c.ellipse(404, 420, 34, 21, CHEEK)
     c.ellipse(620, 420, 34, 21, CHEEK)
     # flour dusted over dome and cheeks
-    c.ellipse(604, 282, 30, 14, FLOUR)
-    c.circle(634, 296, 11, FLOUR)
+    c.ellipse(622, 272, 26, 12, FLOUR)
+    c.circle(646, 288, 10, FLOUR)
     c.ellipse(388, 456, 24, 11, FLOUR)
     c.circle(648, 392, 15, FLOUR)
     c.circle(372, 322, 12, FLOUR)
@@ -331,6 +332,10 @@ def draw_hands(c):
                    (30, 34)]:
         c.circle(798 + dx, 706 + dy, 10, CREAM)         # mitt polka dots
     c.rellipse(764, 776, 48, 20, 28, RED_DARK)          # mitt cuff
+    c.ellipse(812, 742, 26, 13, FLOUR)
+    c.rellipse(806, 664, 52, 30, 34, OUTLINE)           # droop over mitt
+    c.rellipse(806, 664, 44, 23, 34, CRUST)
+    c.rellipse(792, 653, 26, 11, 34, CRUST_LIGHT)
 
 
 def draw_loaf(c):
@@ -365,9 +370,9 @@ def draw_loaf(c):
                    (428, 688), (648, 600)]:
         c.circle(fx, fy, 7, CRUST_DARK)
     # steam curls off the fresh crust, clear of the face
-    for sx, sy in [(292, 486), (716, 556)]:
+    for sx, sy in [(716, 556)]:
         wave = [(sx + 17 * math.sin(t / 30.0), sy - t) for t in range(0, 118, 10)]
-        c.line(wave, (238, 244, 246), 13)
+        c.line(wave, (255, 255, 255), 14)
     hx, hy = 764, 446
     c.circle(hx - 15, hy, 17, (255, 196, 196))
     c.circle(hx + 15, hy, 17, (255, 196, 196))
@@ -377,7 +382,7 @@ def draw_loaf(c):
 
 def draw_flour_puffs(c):
     for cx, cy, r in [(196, 420, 30), (238, 452, 22), (856, 372, 26),
-                      (788, 436, 20), (168, 640, 24), (862, 700, 22)]:
+                      (846, 470, 18), (168, 640, 24), (862, 700, 22)]:
         c.circle(cx, cy, r, FLOUR)
         c.circle(cx + r, cy + 8, int(r * 0.66), FLOUR)
         c.circle(cx - r, cy + 10, int(r * 0.58), FLOUR)
