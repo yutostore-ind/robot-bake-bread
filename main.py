@@ -420,6 +420,17 @@ def draw_scene():
 
 
 def write_png(rows, path):
+    """Encode downscaled RGB rows as PNG, guarding the entry contract.
+
+    Fails loudly before writing anything if the frame is not exactly
+    1024x1024 or the encoded file would exceed the 1 MiB limit.
+    """
+    if len(rows) != EXPECTED_SIZE[1] or any(
+            len(row) != EXPECTED_SIZE[0] * 3 for row in rows):
+        raise ValueError(
+            f"frame must be {EXPECTED_SIZE[0]}x{EXPECTED_SIZE[1]} RGB, "
+            f"got {len(rows)} rows of "
+            f"{len(rows[0]) // 3 if rows else 0} pixels")
     raw = b"".join(b"\x00" + row for row in rows)
 
     def chunk(tag, data):
@@ -430,6 +441,9 @@ def write_png(rows, path):
            chunk(b"IHDR", struct.pack(">IIBBBBB", SIZE, SIZE, 8, 2, 0, 0, 0)) +
            chunk(b"IDAT", zlib.compress(raw, 9)) +
            chunk(b"IEND", b""))
+    if len(png) >= MAX_PNG_BYTES:
+        raise ValueError(
+            f"encoded PNG is {len(png)} bytes, over the 1 MiB entry limit")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "wb") as fh:
         fh.write(png)
@@ -437,7 +451,7 @@ def write_png(rows, path):
 
 
 def main():
-    out = os.environ.get("ENTRY_OUT", "/output/entry.png")
+    out = resolve_output_path()
     size = write_png(draw_scene().downscale(), out)
     print(f"wrote {out}: {SIZE}x{SIZE}, {size} bytes")
 
