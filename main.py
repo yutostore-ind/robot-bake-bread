@@ -20,9 +20,26 @@ import os
 import struct
 import zlib
 
-S = 2
+SUPERSAMPLE = 2
+S = SUPERSAMPLE  # short alias used throughout the rasteriser
 SIZE = 1024
+EXPECTED_SIZE = (1024, 1024)
+MAX_PNG_BYTES = 1024 * 1024  # grader entry must stay under 1 MiB
 W = H = SIZE * S
+
+
+def resolve_output_path():
+    """Return the validated output path (ENTRY_OUT or the default).
+
+    Raises ValueError with a clear message for an empty override or a
+    path that does not end in .png, instead of failing obscurely later.
+    """
+    out = os.environ.get("ENTRY_OUT", "/output/entry.png").strip()
+    if not out:
+        raise ValueError("ENTRY_OUT is set but empty; unset it or give a .png path")
+    if not out.lower().endswith(".png"):
+        raise ValueError(f"output path must end in .png, got: {out!r}")
+    return out
 
 # warm kitchen palette
 WALL_TOP = (252, 231, 199)
